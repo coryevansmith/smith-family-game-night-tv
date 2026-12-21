@@ -1,27 +1,45 @@
 # Smith Family Game Night TV
 
-Minimal Android TV WebView wrapper for [Smith Family Game Night](https://coryevansmith.github.io/family-christmas-jeopardy/) with fullscreen display, screen-awake lock, Web Audio support, and true native D-pad remote control (zero virtual mouse cursor).
+Minimal Android TV WebView wrapper for [Smith Family Game Night](https://coryevansmith.github.io/family-christmas-jeopardy/) with fullscreen display, keep-awake lock, Web Audio support, and native D-pad remote control (no virtual mouse cursor).
 
-## Install on Google TV Streamer / Onn Box
+## Download and install
 
-1. Open **Downloader** on your TV (enable installing unknown apps for Downloader in *Settings → Apps → Security & Restrictions* if prompted).
-2. Enter the direct APK URL:
-   ```
-   https://github.com/coryevansmith/smith-family-game-night-tv/releases/latest/download/app-debug.apk
-   ```
-3. Click **Install**, then launch **Smith Family Game Night** from your TV home screen.
+- **Latest Release**: https://github.com/coryevansmith/smith-family-game-night-tv/releases/tag/latest
+- **Direct APK URL**: `https://github.com/coryevansmith/smith-family-game-night-tv/releases/latest/download/app-debug.apk`
 
-### Alternative: Install via ADB
+### On Google TV Streamer / Onn Box (Downloader)
+
+1. Open **Downloader** on your TV (if prompted, allow installing unknown apps for Downloader in *Settings -> Apps -> Security & Restrictions*).
+2. Enter the direct APK URL above.
+3. Install the APK and launch **Smith Family Game Night** from your TV home screen.
+
+### Alternative: ADB
 
 ```bash
 adb install app-debug.apk
 ```
 
+## Automatic web updates
+
+This app is a thin wrapper around the live GitHub Pages site (`family-christmas-jeopardy`). Any game updates, new features, or UI fixes pushed to GitHub Pages appear automatically the next time you load or refresh the Hub. You only need to reinstall the APK when native Android wrapper changes are published.
+
 ## Features
 
-- Fullscreen immersive mode with `FLAG_KEEP_SCREEN_ON` so the TV stays awake during game night.
-- Native D-pad routing (`DPAD_UP`/`DOWN`/`LEFT`/`RIGHT`/`DPAD_CENTER`/`ENTER`) straight into the page's JavaScript `keydown` handlers.
-- Clean `Back` button handling: dispatches `Escape` to the page first, then steps back in history, and only exits the app from the Hub root.
-- Automatic Web Audio playback (`mediaPlaybackRequiresUserGesture = false`) and hardware-accelerated rendering.
-- Festive evergreen (`#0f2d21`) & warm gold (`#e6b84c`) vector launcher icon and 320×180 Android TV banner.
-- Tiny zero-dependency APK built automatically via GitHub Actions and published to the `latest` release (with 3-day artifact retention to minimize Actions storage usage).
+- Fullscreen immersive mode with `FLAG_KEEP_SCREEN_ON` so the TV stays awake during game night
+- Native D-pad routing (`DPAD_UP`, `DPAD_DOWN`, `DPAD_LEFT`, `DPAD_RIGHT`, `DPAD_CENTER`, `ENTER`) sent directly to the page's JavaScript `keydown` handlers
+- Smart `Back` button handling: dispatches `Escape` to the page first, then steps back in WebView history, and exits only from the Hub root
+- Automatic Web Audio playback (`mediaPlaybackRequiresUserGesture = false`) with hardware-accelerated rendering
+- Evergreen (`#0f2d21`) and warm gold (`#e6b84c`) vector launcher icon and 320x180 Android TV banner
+
+## Build and release workflow
+
+`.github/workflows/build-apk.yml` runs on every push to `main` and via manual dispatch (`workflow_dispatch`):
+
+1. Sets up JDK 17 (Temurin) and Gradle `8.10.2`.
+2. Builds the debug APK with `gradle assembleDebug --no-daemon`.
+3. Uploads the artifact (`smith-family-game-night-tv-debug`) with a 3-day retention policy to keep Actions storage minimal.
+4. Publishes `app/build/outputs/apk/debug/app-debug.apk` to the `latest` GitHub Release using `softprops/action-gh-release@v2`.
+
+## License
+
+No `LICENSE` file is currently present in this repository. All rights are reserved by default unless a license is added.
