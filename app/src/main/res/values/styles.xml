@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="AppTheme" parent="@android:style/Theme.Black.NoTitleBar.Fullscreen">
-        <item name="android:windowBackground">@color/evergreen</item>
-        <item name="android:windowNoTitle">true</item>
+    <style name="Theme.GameNightTV" parent="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen">
+        <item name="android:windowBackground">@color/evergreen_deep</item>
+        <item name="android:colorBackground">@color/evergreen_deep</item>
+        <item name="android:statusBarColor">@color/evergreen_deep</item>
+        <item name="android:navigationBarColor">@color/evergreen_deep</item>
         <item name="android:windowFullscreen">true</item>
     </style>
 </resources>

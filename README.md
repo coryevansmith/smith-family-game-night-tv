@@ -43,3 +43,16 @@ This app is a thin wrapper around the live GitHub Pages site (`family-christmas-
 ## License
 
 No `LICENSE` file is currently present in this repository. All rights are reserved by default unless a license is added.
+
+## Release Signing & In-Place Updates
+- CI builds `assembleRelease` using `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, and `KEY_PASSWORD` secrets (falling back to debug signing if unset), with `VERSION_CODE` driven by `GITHUB_RUN_NUMBER` so Google TV / Onn TV updates install in-place without wiping `localStorage`.
+
+## TV Controls & Offline Recovery
+- **TV Quick Menu**: Press **Menu** (or long-press **Back**) to open the native Quick Menu (**Reload Page**, **Return to Hub**, **App Version**).
+- **Exit**: On the Hub root, press **Back** twice within 2 seconds to exit.
+- **Offline**: If the TV cannot reach the web app, a native **Retry / Wi-Fi Settings** screen appears.
+
+## Local Verification
+```bash
+./gradlew testDebugUnitTest lintDebug assembleDebug
+```

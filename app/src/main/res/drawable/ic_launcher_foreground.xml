@@ -1,0 +1,28 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Centered inside 66dp safe zone (radius 27 around center 54,54 -> 27..81) -->
+    <path
+        android:pathData="M54,27 A27,27 0 1,1 53.99,27 Z"
+        android:strokeColor="#DFC075"
+        android:strokeWidth="2.2"
+        android:fillColor="#0C3123" />
+    <path
+        android:pathData="M54,31 A23,23 0 1,1 53.99,31 Z"
+        android:strokeColor="#8F1D28"
+        android:strokeWidth="1.2"
+        android:fillColor="@android:color/transparent" />
+    <!-- Top star -->
+    <path
+        android:fillColor="#F8E1A2"
+        android:pathData="M54,33.5 L55.4,37 L59,37.3 L56.2,39.6 L57,43.2 L54,41.2 L51,43.2 L51.8,39.6 L49,37.3 L52.6,37 Z" />
+    <!-- SF Monogram -->
+    <path
+        android:fillColor="#FBF5E6"
+        android:pathData="M47,48 C43.5,48 41,50 41,52.8 C41,55.8 43.5,57.2 46.8,58.2 C49.2,58.9 50.4,59.8 50.4,61.6 C50.4,63.4 48.6,64.6 46.2,64.6 C43.8,64.6 42,63.4 41,61.8 L39.2,64.5 C40.8,66.4 43.2,67.6 46.2,67.6 C50.4,67.6 53.4,65.2 53.4,61.4 C53.4,58 51,56.5 47.4,55.5 C45,54.8 44,53.9 44,52.5 C44,51.2 45.2,50.4 47,50.4 C48.8,50.4 50.3,51.2 51.2,52.2 L53,49.8 C51.5,48.6 49.4,48 47,48 Z" />
+    <path
+        android:fillColor="#DFC075"
+        android:pathData="M57,48 L57,67.3 L60,67.3 L60,59.1 L66.6,59.1 L66.6,56.4 L60,56.4 L60,50.7 L67.8,50.7 L67.8,48 Z" />
+</vector>

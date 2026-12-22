@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - main
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
@@ -28,17 +31,32 @@ jobs:
         with:
           gradle-version: "8.10.2"
 
-      - name: Build Debug APK
-        run: gradle assembleDebug --no-daemon
+      - name: Decode release keystore (if configured)
+        if: ${{ secrets.KEYSTORE_BASE64 != '' }}
+        run: |
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > "${{ runner.temp }}/release.jks"
+          echo "KEYSTORE_FILE=${{ runner.temp }}/release.jks" >> "$GITHUB_ENV"
+
+      - name: Run unit tests & lint
+        run: ./gradlew testDebugUnitTest lintDebug --no-daemon
+
+      - name: Build Release APK
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: ./gradlew assembleRelease --no-daemon
 
       - name: Upload APK artifact (short retention)
         uses: actions/upload-artifact@v4
         with:
-          name: smith-family-game-night-tv-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: smith-family-game-night-tv-release
+          path: app/build/outputs/apk/release/app-release.apk
           retention-days: 3
 
       - name: Publish APK to latest GitHub Release
+        if: github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
@@ -47,5 +65,5 @@ jobs:
             Direct APK download for Google TV Streamer / Onn TV boxes.
 
             Install with **Downloader** using:
-            `https://github.com/coryevansmith/smith-family-game-night-tv/releases/latest/download/app-debug.apk`
-          files: app/build/outputs/apk/debug/app-debug.apk
+            `https://github.com/coryevansmith/smith-family-game-night-tv/releases/latest/download/app-release.apk`
+          files: app/build/outputs/apk/release/app-release.apk

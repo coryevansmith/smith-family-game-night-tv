@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="evergreen">#0f2d21</color>
-    <color name="gold">#e6b84c</color>
+    <color name="evergreen_deep">#061c14</color>
+    <color name="evergreen_mid">#0c3123</color>
+    <color name="evergreen_surface">#123f2e</color>
+    <color name="crimson">#8f1d28</color>
+    <color name="gold">#dfc075</color>
+    <color name="gold_bright">#f8e1a2</color>
+    <color name="cream">#fbf5e6</color>
+    <color name="cream_muted">#e3d6ba</color>
 </resources>
