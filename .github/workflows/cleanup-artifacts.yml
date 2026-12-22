@@ -1,0 +1,24 @@
+name: Clean up Actions artifacts
+
+on:
+  schedule:
+    - cron: "0 3 * * 0"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete artifacts older than three days
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh api --paginate "repos/$GH_REPO/actions/artifacts?per_page=100" |
+            jq -r '.artifacts[] | select((.created_at | fromdateiso8601) < (now - 3 * 86400)) | .id' > "$RUNNER_TEMP/old-artifact-ids"
+          while IFS= read -r artifact_id; do
+            gh api --method DELETE "repos/$GH_REPO/actions/artifacts/$artifact_id"
+          done < "$RUNNER_TEMP/old-artifact-ids"

@@ -5,7 +5,7 @@ Minimal Android TV WebView wrapper for [Smith Family Game Night](https://coryeva
 ## Download and install
 
 - **Latest Release**: https://github.com/coryevansmith/smith-family-game-night-tv/releases/tag/latest
-- **Direct APK URL**: `https://github.com/coryevansmith/smith-family-game-night-tv/releases/latest/download/app-debug.apk`
+- **Direct APK URL**: `https://github.com/coryevansmith/smith-family-game-night-tv/releases/latest/download/app-release.apk`
 
 ### On Google TV Streamer / Onn Box (Downloader)
 
@@ -16,7 +16,7 @@ Minimal Android TV WebView wrapper for [Smith Family Game Night](https://coryeva
 ### Alternative: ADB
 
 ```bash
-adb install app-debug.apk
+adb install app-release.apk
 ```
 
 ## Automatic web updates
@@ -33,12 +33,14 @@ This app is a thin wrapper around the live GitHub Pages site (`family-christmas-
 
 ## Build and release workflow
 
-`.github/workflows/build-apk.yml` runs on every push to `main` and via manual dispatch (`workflow_dispatch`):
+`.github/workflows/build-apk.yml` runs on pushes and pull requests to `main` and via manual dispatch (`workflow_dispatch`):
 
 1. Sets up JDK 17 (Temurin) and Gradle `8.10.2`.
-2. Builds the debug APK with `gradle assembleDebug --no-daemon`.
-3. Uploads the artifact (`smith-family-game-night-tv-debug`) with a 3-day retention policy to keep Actions storage minimal.
-4. Publishes `app/build/outputs/apk/debug/app-debug.apk` to the `latest` GitHub Release using `softprops/action-gh-release@v2`.
+2. Runs unit tests and lint, then builds the release APK with `./gradlew assembleRelease --no-daemon`.
+3. Uploads the artifact (`smith-family-game-night-tv-release`) with a 3-day retention policy to keep Actions storage minimal.
+4. On pushes and manual runs, publishes `app/build/outputs/apk/release/app-release.apk` to the `latest` GitHub Release using `softprops/action-gh-release@v2`.
+
+`.github/workflows/cleanup-artifacts.yml` runs weekly or manually to delete Actions artifacts older than three days. GitHub Releases are not affected.
 
 ## License
 
