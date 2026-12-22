@@ -160,6 +160,7 @@ class MainActivity : Activity() {
                 override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
                     super.onPageStarted(view, url, favicon)
                     hasMainFrameError = false
+                    lastBackPressTimeMs = 0L
                     if (!url.isNullOrBlank()) {
                         lastLoadedUrl = url
                     }
@@ -171,11 +172,11 @@ class MainActivity : Activity() {
                         lastLoadedUrl = url
                     }
                     applyImmersiveMode()
-                    view?.requestFocus()
                     if (!hasMainFrameError) {
                         hideOfflineOverlay()
                         hideSplashOverlay()
                     }
+                    restoreNavigationFocus()
                 }
 
                 override fun onReceivedError(
@@ -338,11 +339,24 @@ class MainActivity : Activity() {
 
     private fun showOfflineOverlay() {
         offlineOverlay.visibility = View.VISIBLE
-        retryButton.requestFocus()
+        restoreNavigationFocus()
     }
 
     private fun hideOfflineOverlay() {
         offlineOverlay.visibility = View.GONE
+        restoreNavigationFocus()
+    }
+
+    private fun restoreNavigationFocus() {
+        when {
+            quickMenuOverlay.visibility == View.VISIBLE -> {
+                if (!quickMenuOverlay.hasFocus()) quickMenuReloadButton.requestFocus()
+            }
+            offlineOverlay.visibility == View.VISIBLE -> {
+                if (!offlineOverlay.hasFocus()) retryButton.requestFocus()
+            }
+            else -> webView.requestFocus()
+        }
     }
 
     private fun recreateWebViewAfterCrash() {
@@ -360,7 +374,7 @@ class MainActivity : Activity() {
             )
         )
         webView.loadUrl(lastLoadedUrl.ifBlank { HOME_URL })
-        webView.requestFocus()
+        restoreNavigationFocus()
     }
 
     private fun createQuickMenuOverlay(): LinearLayout {
@@ -450,10 +464,11 @@ class MainActivity : Activity() {
     private fun toggleQuickMenu(show: Boolean = quickMenuOverlay.visibility != View.VISIBLE) {
         if (show) {
             quickMenuOverlay.visibility = View.VISIBLE
+            lastBackPressTimeMs = 0L
             quickMenuReloadButton.requestFocus()
         } else {
             quickMenuOverlay.visibility = View.GONE
-            webView.requestFocus()
+            restoreNavigationFocus()
         }
     }
 
@@ -480,7 +495,7 @@ class MainActivity : Activity() {
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
         if (keyCode == KeyEvent.KEYCODE_MENU) {
-            toggleQuickMenu()
+            if (event?.repeatCount == 0) toggleQuickMenu()
             return true
         }
         return super.onKeyDown(keyCode, event)
@@ -501,7 +516,13 @@ class MainActivity : Activity() {
             toggleQuickMenu(false)
             return
         }
+        if (offlineOverlay.visibility == View.VISIBLE) {
+            promptExit()
+            return
+        }
 
+        val backWebView = webView
+        val backUrl = backWebView.url
         val js = """
             (function() {
                 var evt = new KeyboardEvent('keydown', {
@@ -512,29 +533,35 @@ class MainActivity : Activity() {
                     bubbles: true,
                     cancelable: true
                 });
-                return !document.dispatchEvent(evt);
+                return !(document.activeElement || document).dispatchEvent(evt);
             })();
         """.trimIndent()
 
-        webView.evaluateJavascript(js) { result ->
+        backWebView.evaluateJavascript(js) { result ->
+            if (webView !== backWebView || webView.url != backUrl ||
+                quickMenuOverlay.visibility == View.VISIBLE || offlineOverlay.visibility == View.VISIBLE
+            ) return@evaluateJavascript
             val handledByPage = result == "true"
             if (handledByPage) {
+                lastBackPressTimeMs = 0L
                 return@evaluateJavascript
             }
             val currentUrl = webView.url
             when {
-                isAtHubRoot(currentUrl) -> {
-                    val now = SystemClock.elapsedRealtime()
-                    if (now - lastBackPressTimeMs < 2000L) {
-                        finish()
-                    } else {
-                        lastBackPressTimeMs = now
-                        Toast.makeText(this, "Press Back again to exit", Toast.LENGTH_SHORT).show()
-                    }
-                }
+                isAtHubRoot(currentUrl) -> promptExit()
                 webView.canGoBack() -> webView.goBack()
                 else -> webView.loadUrl(HOME_URL)
             }
+        }
+    }
+
+    private fun promptExit() {
+        val now = SystemClock.elapsedRealtime()
+        if (lastBackPressTimeMs != 0L && now - lastBackPressTimeMs < 2000L) {
+            finish()
+        } else {
+            lastBackPressTimeMs = now
+            Toast.makeText(this, "Press Back again to exit", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -562,7 +589,7 @@ class MainActivity : Activity() {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) {
             applyImmersiveMode()
-            webView.requestFocus()
+            restoreNavigationFocus()
         }
     }
 
@@ -570,7 +597,7 @@ class MainActivity : Activity() {
         super.onResume()
         webView.onResume()
         applyImmersiveMode()
-        webView.requestFocus()
+        restoreNavigationFocus()
     }
 
     override fun onPause() {

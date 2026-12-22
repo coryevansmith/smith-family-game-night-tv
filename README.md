@@ -26,7 +26,7 @@ This app is a thin wrapper around the live GitHub Pages site (`family-christmas-
 ## Features
 
 - Fullscreen immersive mode with `FLAG_KEEP_SCREEN_ON` so the TV stays awake during game night
-- Native D-pad routing (`DPAD_UP`, `DPAD_DOWN`, `DPAD_LEFT`, `DPAD_RIGHT`, `DPAD_CENTER`, `ENTER`) sent directly to the page's JavaScript `keydown` handlers
+- Native D-pad routing (`DPAD_UP`, `DPAD_DOWN`, `DPAD_LEFT`, `DPAD_RIGHT`, `DPAD_CENTER`, `ENTER`) through the WebView to the page
 - Smart `Back` button handling: dispatches `Escape` to the page first, then steps back in WebView history, and exits only from the Hub root
 - Automatic Web Audio playback (`mediaPlaybackRequiresUserGesture = false`) with hardware-accelerated rendering
 - Evergreen (`#0f2d21`) and warm gold (`#e6b84c`) vector launcher icon and 320x180 Android TV banner
@@ -53,6 +53,13 @@ No `LICENSE` file is currently present in this repository. All rights are reserv
 - **TV Quick Menu**: Press **Menu** (or long-press **Back**) to open the native Quick Menu (**Reload Page**, **Return to Hub**, **App Version**).
 - **Exit**: On the Hub root, press **Back** twice within 2 seconds to exit.
 - **Offline**: If the TV cannot reach the web app, a native **Retry / Wi-Fi Settings** screen appears.
+
+### Android TV remote verification
+- Navigate the Hub and a game using all four D-pad directions and Center/Enter; controls should activate once without a mouse.
+- Open a clue, QR, theme, and leave dialog where available. Press Back once on each: the dialog should close without navigating away. Back in a game without a dialog should show its leave confirmation.
+- Open Quick Menu with Menu and with a long Back press. Navigate its buttons, dismiss it with Back, and verify D-pad navigation resumes in the page; also try Reload Page and Return to Hub.
+- Disconnect the network and load a page. Navigate Retry and Wi-Fi Settings with the remote; after returning from settings, focus should remain on the offline screen. Reconnect and Retry, then verify page navigation resumes. Dismiss Quick Menu over the offline screen and verify focus returns there.
+- On the Hub with no dialog, Back should show the exit message; a second Back within two seconds should exit. Wait longer and verify another Back only shows the message.
 
 ## Local Verification
 ```bash
